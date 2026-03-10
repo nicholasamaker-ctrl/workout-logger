@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout Logger</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#111;
+  color:white;
+  padding:20px;
+}
+h1{
+  text-align:center;
+}
+input,button{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+input{
+  background:#222;
+  color:white;
+}
+button{
+  background:#4CAF50;
+  color:white;
+  font-weight:bold;
+}
+.workout{
+  background:#1e1e1e;
+  padding:12px;
+  margin-top:10px;
+  border-radius:10px;
+}
+.delete{
+  background:#ff4444;
+  margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Workout Logger</h1>
+
+<input id="exercise" placeholder="Exercise (Bench Press)">
+<input id="sets" placeholder="Sets" type="number">
+<input id="reps" placeholder="Reps" type="number">
+<input id="weight" placeholder="Weight (lbs)" type="number">
+
+<button onclick="addWorkout()">Log Workout</button>
+
+<h2>Workout History</h2>
+<div id="log"></div>
+
+<script>
+// Load saved workouts or start empty
+let workouts = JSON.parse(localStorage.getItem("workouts")) || [];
+
+// Save workouts to localStorage
+function save(){
+  localStorage.setItem("workouts", JSON.stringify(workouts));
+}
+
+// Display workouts
+function render(){
+  let log = document.getElementById("log");
+  log.innerHTML = "";
+
+  workouts.forEach((w,i)=>{
+    let div = document.createElement("div");
+    div.className="workout";
+    div.innerHTML = `
+      <b>${w.exercise}</b><br>
+      Sets: ${w.sets} | Reps: ${w.reps} | Weight: ${w.weight} lbs
+      <br>
+      <button class="delete" onclick="deleteWorkout(${i})">Delete</button>
+    `;
+    log.appendChild(div);
+  });
+}
+
+// Add a new workout
+function addWorkout(){
+  let exercise = document.getElementById("exercise").value;
+  let sets = document.getElementById("sets").value;
+  let reps = document.getElementById("reps").value;
+  let weight = document.getElementById("weight").value;
+
+  if(!exercise) return;
+
+  workouts.push({exercise, sets, reps, weight});
+  save();
+  render();
+
+  document.getElementById("exercise").value="";
+  document.getElementById("sets").value="";
+  document.getElementById("reps").value="";
+  document.getElementById("weight").value="";
+}
+
+// Delete a workout
+function deleteWorkout(i){
+  workouts.splice(i,1);
+  save();
+  render();
+}
+
+// Initial render
+render();
+</script>
+
+</body>
+</html>
